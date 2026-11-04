@@ -1,0 +1,550 @@
+@font-face {
+  font-family: "Unbounded";
+  src: url("assets/fonts/unbounded-900.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --text: #fff;
+  --soft: rgba(255, 255, 255, 0.62);
+  --fade: 300ms ease-out;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  touch-action: none;
+  user-select: none;
+}
+
+body.idle {
+  cursor: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+body.dragging #scene {
+  cursor: grabbing;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#start {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 64px;
+  pointer-events: none;
+  transition: opacity 450ms ease-in, visibility 450ms, transform 450ms ease-in;
+}
+
+#start.gone {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.08);
+}
+
+#wordmark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  margin: 0;
+  font: 900 clamp(52px, 15.5vw, 300px) / 1 "Unbounded", "Arial Black", Impact, sans-serif;
+  letter-spacing: -0.02em;
+  color: #fff;
+  mix-blend-mode: difference;
+  filter: url(#goo);
+  transform: translate(calc(-50% + var(--swipe, 0px)), -50%);
+  transition: transform 350ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#wordmark.swiping {
+  transition: none;
+}
+
+.letter {
+  display: block;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+.drop {
+  position: absolute;
+  top: 78%;
+  width: 0.09em;
+  height: 0.13em;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.cue {
+  --pull: 0;
+  position: absolute;
+  bottom: 72px;
+  padding: 10px 4px;
+  color: var(--text);
+  font: 900 clamp(15px, 1.7vw, 24px) / 1 "Unbounded", "Arial Black", Impact, sans-serif;
+  text-transform: uppercase;
+  text-shadow: 0 0 14px #000;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: calc(0.62 + var(--pull) * 0.38);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+
+#cue-spotify {
+  left: 36px;
+  transform: translateX(calc(var(--pull) * 18px)) scale(calc(1 + var(--pull) * 0.35));
+  transform-origin: left center;
+}
+
+#cue-song {
+  right: 36px;
+  transform: translateX(calc(var(--pull) * -18px)) scale(calc(1 + var(--pull) * 0.35));
+  transform-origin: right center;
+}
+
+.cue:hover {
+  opacity: 1;
+}
+
+.cue:focus-visible,
+#progress:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* Liquid glass: what is behind bends through it, with a bright rim and a wet highlight. */
+#menu-button,
+#colors-button,
+#menu,
+#colors {
+  background:
+    radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -6px 12px rgba(255, 255, 255, 0.1),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(9px) saturate(1.7) brightness(0.8);
+}
+
+#menu-button,
+#colors-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  color: var(--text);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity var(--fade), transform 160ms ease-out;
+}
+
+#colors-button {
+  right: 84px;
+}
+
+#menu-button:hover,
+#colors-button:hover {
+  transform: scale(1.07);
+}
+
+#menu-button:active,
+#colors-button:active {
+  transform: scale(0.94);
+}
+
+#menu-button:focus-visible,
+#colors-button:focus-visible,
+#colors button:focus-visible,
+#menu select:focus-visible,
+#menu input:focus-visible,
+#menu button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+body.idle #menu-button,
+body.idle #colors-button {
+  opacity: 0;
+}
+
+#menu,
+#colors {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  width: min(290px, calc(100% - 40px));
+  max-height: calc(100% - 104px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 22px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 180ms;
+}
+
+#menu.open,
+#colors.open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+#colors .modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#colors button {
+  color: var(--text);
+  font: inherit;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+#colors button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+#colors button[aria-pressed="true"] {
+  border-color: #fff;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+#colors .modes button {
+  display: grid;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px;
+  font-weight: 600;
+  text-align: left;
+}
+
+#colors small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+#presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#presets button {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  text-align: left;
+}
+
+#presets i {
+  display: block;
+  height: 18px;
+  border-radius: 6px;
+}
+
+#menu .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+#menu select {
+  width: 130px;
+  min-height: 32px;
+  padding: 4px 8px;
+  color: var(--text);
+  font: inherit;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#menu select option {
+  color: #111;
+}
+
+#menu input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+#menu .actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+#menu .actions button {
+  min-height: 38px;
+  color: var(--text);
+  font: inherit;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+#menu .actions button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#menu .actions button:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#hint,
+#status {
+  position: fixed;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  text-align: center;
+  color: var(--soft);
+  text-shadow: 0 0 10px #000;
+  transform: translateX(-50%);
+  transition: opacity var(--fade);
+}
+
+#hint {
+  bottom: 24px;
+  font-size: 13px;
+}
+
+#status {
+  top: 20px;
+  color: var(--text);
+  opacity: 0;
+}
+
+#status.shown {
+  opacity: 1;
+}
+
+#hint.gone,
+body.idle #hint {
+  opacity: 0;
+}
+
+/* A hairline at the very bottom that thickens under the pointer. */
+#progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--fade);
+}
+
+#progress::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#progress::-webkit-slider-thumb {
+  width: 3px;
+  height: 14px;
+  margin-top: -6px;
+  background: var(--text);
+  appearance: none;
+}
+
+#progress::-moz-range-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#progress::-moz-range-thumb {
+  width: 3px;
+  height: 14px;
+  background: var(--text);
+  border: 0;
+  border-radius: 0;
+}
+
+body.idle #progress {
+  opacity: 0;
+}
+
+#progress:hover {
+  opacity: 1;
+}
+
+#lyrics {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(1000px, calc(100% - 40px));
+  text-align: center;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+}
+
+#lyrics p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#line-previous,
+#line-next {
+  min-height: 1.4em;
+  font-size: clamp(14px, 2vw, 20px);
+  opacity: 0.45;
+}
+
+#lyrics {
+  --lyric-font: inherit;
+  --lyric-weight: 700;
+  --lyric-style: normal;
+  --lyric-scale: 1;
+  font-family: var(--lyric-font);
+}
+
+body.home #lyrics,
+body.home #track,
+body.no-lyrics #lyrics,
+body.no-details #track {
+  display: none;
+}
+
+#line-current {
+  min-height: 1.2em;
+  margin: 10px 0;
+  font-size: calc(clamp(28px, 6vw, 72px) * var(--lyric-scale));
+  font-weight: var(--lyric-weight);
+  font-style: var(--lyric-style);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  will-change: transform;
+}
+
+#line-current.enter {
+  animation: line-in 260ms ease-out;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+#track {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 14px;
+  max-width: min(520px, calc(100% - 48px));
+  text-align: right;
+  text-shadow: 0 0 10px #000;
+  pointer-events: none;
+}
+
+#track[hidden] {
+  display: none;
+}
+
+#track-art {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+}
+
+#track-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#track-artist {
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #line-current.enter {
+    animation: none;
+  }
+
+  #start {
+    transition-property: opacity, visibility;
+  }
+
+  #wordmark,
+  .cue,
+  #menu,
+  #menu-button,
+  #colors,
+  #colors-button {
+    transition: none;
+  }
+}

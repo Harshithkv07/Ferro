@@ -1,0 +1,22 @@
+{
+  "name": "music-visualizer",
+  "version": "1.0.0",
+  "description": "Real-time 3D music visualizer that follows whatever your PC is playing",
+  "main": "desktop/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "app.musicvisualizer.desktop",
+    "productName": "Ferro",
+    "files": ["index.html", "style.css", "js/**", "assets/**", "desktop/**"],
+    "win": { "target": "portable" },
+    "directories": { "output": "dist" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

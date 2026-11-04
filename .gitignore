@@ -1,0 +1,7 @@
+.claude/
+*.wav
+*.mp3
+node_modules/
+
+.vercel
+dist/

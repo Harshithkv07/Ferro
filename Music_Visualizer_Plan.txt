@@ -1,0 +1,88 @@
+MUSIC VISUALIZER: PROBLEM STATEMENT AND BUILD PLAN
+
+PROBLEM STATEMENT
+Music is usually experienced through sound alone, and most media players offer little or no visual connection to what is playing. Existing visualizers are often tied to a specific player, need installation, or do not respond closely to the rhythm of the music.
+
+This project will build a browser-based music visualizer that analyzes audio in real time and turns it into responsive 3D graphics. Users can upload a song or use their microphone, with nothing to install.
+
+OBJECTIVES
+1. Capture audio from an uploaded file or the microphone
+2. Analyze frequencies in real time and separate them into bass, mid and treble bands
+3. Detect beats and use them to trigger visual effects
+4. Render smooth 3D visuals that respond to the audio
+5. Let the user customize style, color and sensitivity
+
+TECHNOLOGIES
+- HTML, CSS and JavaScript
+- Web Audio API for audio input and frequency analysis
+- Three.js for 3D rendering
+- GLSL for custom shaders
+- Git and GitHub for version control
+
+FEATURES
+1. Audio upload by drag and drop or file picker
+2. Microphone input
+3. Play/pause and a progress bar
+4. Three visual styles: shader tunnel, particle field, audio-deformed sphere
+5. Beat-triggered visual pulses
+6. Controls for style, color palette and sensitivity
+7. Fullscreen mode
+
+PROJECT STRUCTURE
+- index.html: page layout and controls
+- style.css: fullscreen canvas and control panel
+- js/audio.js: audio input, frequency analysis, beat detection
+- js/visuals.js: Three.js scene and shaders
+- js/main.js: render loop and UI wiring
+- README.md: how to run the project
+- report/: final report and screenshots
+
+BUILD PLAN
+Phase 1: Setup
+- Create the project files and Git repository
+- Render a basic Three.js scene
+
+Phase 2: Audio
+- Load and play an audio file
+- Read frequency data with an AnalyserNode
+- Smooth the data and split it into bass, mid and treble bands
+- Add microphone input
+
+Phase 3: Beat detection
+- Compare current bass energy with a rolling average
+- Treat a spike above the threshold as a beat, with a short cooldown to avoid double triggers
+
+Phase 4: Visuals
+- Build the shader tunnel
+- Build the particle field
+- Build the audio-deformed sphere
+- Connect the audio bands and beats to each style
+
+Phase 5: Interface
+- Add upload, play/pause and progress controls
+- Add style, palette and sensitivity controls
+- Add fullscreen mode
+
+Phase 6: Testing
+- Test each input, visual style and control
+- Test with different music genres
+- Check for console errors and smooth frame rates
+- Record the results for the report
+
+Phase 7: Report and submission
+- Take screenshots from the running app
+- Write the report: abstract, introduction, technologies, system design, implementation, testing, challenges, future work, conclusion, references
+- Include a phase-by-phase effort estimate, labelled as an estimate
+- Push the code to GitHub
+
+POSSIBLE CHALLENGES
+- Raw frequency data looks jittery and needs smoothing
+- Beat detection thresholds vary between genres
+- Browsers only allow audio to start after a user action
+- Shaders and particles can reduce frame rates on weaker devices
+
+FUTURE WORK
+- More visual styles
+- Video export
+- Streaming-service integration
+- Mobile optimization
